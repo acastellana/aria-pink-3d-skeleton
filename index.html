@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aria's Pink 3D Skeleton ✨</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffe0ee'/%3E%3Cpath d='M19 16a6 6 0 0 1 8.5 8.5l12 12A6 6 0 1 1 48 45a6 6 0 0 1-8.5 3.5l-12-12A6 6 0 1 1 19 16Z' fill='%23ec2e8a' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+  <div id="pins-layer" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="loader-heart">💖</div>
+    <div class="loader-title" id="loading-title">Aria's Pink 3D Skeleton</div>
+    <div class="loader-sub" id="loading-text">Loading real human anatomy...</div>
+    <div class="loader-bar"><div class="loader-fill" id="loading-fill"></div></div>
+  </div>
+
+  <!-- Unified Non-Overlapping Top Bar -->
+  <header id="top-bar">
+    <div class="top-left">
+      <div class="brand-card">
+        <div class="brand-icon">🦴✨</div>
+        <div>
+          <div class="brand-title" id="ui-title">Aria's Pink 3D Skeleton</div>
+          <div class="brand-sub" id="bone-count-sub">Real Human Anatomy • Tap any bone!</div>
+        </div>
+      </div>
+      <div class="segmented-bar" id="lang-bar">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="ca">CA</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+      </div>
+      <div class="segmented-bar" id="sex-bar">
+        <button class="sex-btn active" data-sex="female">♀ Female</button>
+        <button class="sex-btn" data-sex="male">♂ Male</button>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="pill-btn" id="btn-quiz" title="Find the Bone! Quiz Game">
+        <span>🎯</span> Quiz
+      </button>
+      <button class="pill-btn" id="btn-tour" title="Show Me! Guided Mini-Tour">
+        <span>🗺️</span> Show Me!
+      </button>
+      <button class="pill-btn" id="btn-drag-pose" title="Drag any hand or foot directly in 3D">
+        <span>✋</span> Drag-to-Pose
+      </button>
+      <button class="pill-btn" id="btn-pins" title="Toggle 3D bone name labels">
+        <span>🏷️</span> Labels
+      </button>
+      <button class="pill-btn" id="btn-snapshot" title="Download high-res PNG poster">
+        <span>📸</span> Poster
+      </button>
+      <button class="pill-btn active" id="btn-heart" title="Show or hide the real beating heart">
+        <span>💓</span> Heart
+      </button>
+      <button class="pill-btn" id="btn-xray" title="Make bones translucent to see organs & heart inside">
+        <span>🔍</span> X-Ray
+      </button>
+      <button class="pill-btn" id="btn-pause" title="Pause or play motion">
+        <span>⏸️</span> Pause
+      </button>
+      <button class="pill-btn" id="btn-toggle-joints" title="Show anatomical joint spheres">
+        <span>💫</span> Joints
+      </button>
+      <button class="pill-btn" id="btn-explode" title="Spread bones gently to inspect inside">
+        <span>✨</span> Spread
+      </button>
+      <button class="pill-btn active" id="btn-toggle-drawer">
+        <span>🎀</span> Controls
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Hover Tooltip -->
+  <div id="hover-tooltip">
+    <span class="tip-common">Bone</span>
+    <span class="tip-latin">Anatomical name</span>
+  </div>
+
+  <!-- Quiz Floating HUD Card -->
+  <div id="quiz-card" class="hud-card hidden" role="dialog" aria-label="Find the Bone Quiz">
+    <div class="hud-card-top">
+      <span class="region-badge" id="quiz-badge">🎯 Find the Bone!</span>
+      <div class="hud-card-stats">
+        <span class="stat-pill" id="quiz-score-pill">Score: 0</span>
+        <span class="stat-pill" id="quiz-streak-pill">🔥 0</span>
+      </div>
+      <div class="hud-card-btns">
+        <button class="mini-action-btn" id="btn-quiz-speak" title="Speak prompt">🔊</button>
+        <button class="mini-action-btn" id="btn-quiz-skip">Skip</button>
+        <button class="close-btn" id="btn-quiz-close" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div id="quiz-prompt">Can you tap the Femur?</div>
+    <div id="quiz-sub"></div>
+    <div id="quiz-feedback" class="hud-feedback"></div>
+  </div>
+
+  <!-- Show Me! Guided Mini-Tour HUD Card -->
+  <div id="tour-card" class="hud-card hidden" role="dialog" aria-label="Guided Mini-Tour">
+    <div class="hud-card-top">
+      <span class="region-badge" id="tour-step-badge">1 / 7</span>
+      <div class="hud-card-btns">
+        <button class="mini-action-btn" id="btn-tour-speak" title="Read aloud">🔊</button>
+        <button class="close-btn" id="btn-tour-close" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div id="tour-title">1. The Amazing Skull</div>
+    <div id="tour-body">22 puzzle-fitted bones form a protective helmet around your brain!</div>
+    <div class="tour-nav">
+      <button class="mini-action-btn" id="btn-tour-prev">◀ Back</button>
+      <div class="tour-dots" id="tour-dots"></div>
+      <button class="mini-action-btn primary" id="btn-tour-next">Next ▶</button>
+    </div>
+  </div>
+
+  <!-- Slow-Mo "How It Bends" Joint View HUD Card -->
+  <div id="joint-view-hud" class="hud-card hidden" role="dialog" aria-label="Slow-Mo Joint View">
+    <div class="hud-card-top">
+      <span class="region-badge" id="joint-view-badge">💫 Slow-Mo Joint View</span>
+      <button class="close-btn" id="btn-joint-view-exit" aria-label="Exit">×</button>
+    </div>
+    <div id="joint-view-title">Left Elbow</div>
+    <div class="joint-view-meta">
+      <span class="joint-type-tag" id="joint-view-type">Hinge Joint</span>
+      <span class="stat-pill" id="joint-view-angle">0°</span>
+    </div>
+    <div id="joint-view-tip">Like a door hinge, your elbow bends forward only!</div>
+    <div id="joint-view-hint" class="hud-sub-hint">Watch the glowing arc show how far this joint bends!</div>
+  </div>
+
+  <!-- Selected Bone Info Card -->
+  <div id="bone-card" class="hidden">
+    <div class="card-top">
+      <span class="region-badge" id="bone-region">Region</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="mini-action-btn" id="btn-speak-bone" title="Read aloud">🔊 Speak</button>
+        <button class="mini-action-btn" id="btn-hide-bone" title="Hide this bone">🙈 Hide</button>
+        <button class="close-btn" id="btn-close-card" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div id="bone-common">Bone Name</div>
+    <div id="bone-scientific">Exact Anatomical Name</div>
+    <div id="bone-fact">Fun fact goes here!</div>
+    <div id="inline-joint-controls"></div>
+  </div>
+
+  <!-- Right Control Drawer -->
+  <aside id="drawer">
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="move">Move</button>
+      <button class="tab-btn" data-tab="layers">Layers</button>
+      <button class="tab-btn" data-tab="bones">Bones</button>
+      <button class="tab-btn" data-tab="colors">Style</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Move / Poses Tab -->
+      <div class="tab-panel active" id="tab-move">
+        <div class="section-label">Realistic Motions &amp; Poses</div>
+        <div class="pose-grid" id="pose-grid"></div>
+
+        <div class="speed-row">
+          <div class="slider-meta"><span>Motion Speed</span><span id="speed-readout">1.0×</span></div>
+          <input type="range" id="speed-slider" min="0.2" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="speed-row">
+          <div class="slider-meta"><span id="bpm-label">Heart Rate</span><span id="bpm-readout">72 BPM</span></div>
+          <input type="range" id="bpm-slider" min="50" max="150" step="2" value="72" />
+        </div>
+
+        <div class="digits-card" id="digits-controls">
+          <div class="digits-header">
+            <span class="section-label-alt" id="digits-title">🖐️ Fingers &amp; Toes</span>
+            <div class="segmented-mini" id="digits-side-bar">
+              <button class="mini-seg-btn active" data-digit-side="both">Both</button>
+              <button class="mini-seg-btn" data-digit-side="L">L</button>
+              <button class="mini-seg-btn" data-digit-side="R">R</button>
+            </div>
+          </div>
+          <div class="digits-presets" id="digits-presets"></div>
+          <div id="digits-sliders"></div>
+        </div>
+
+        <div class="section-label" style="margin-top:10px;">Move Any Joint Realistically</div>
+        <div id="joints-list"></div>
+      </div>
+
+      <!-- Layers & Hide/Show Parts Tab -->
+      <div class="tab-panel" id="tab-layers">
+        <div class="section-label">Extra Body Systems</div>
+        <div id="systems-list"></div>
+
+        <div class="section-label-alt" id="live-systems-title" style="margin-top:14px;">Live Body Animations</div>
+        <div id="live-systems-list"></div>
+
+        <div class="section-label" style="margin-top:14px;">Skeleton Parts (Show / Hide)</div>
+        <div id="parts-list"></div>
+
+        <div class="section-label" style="margin-top:14px;">Body Regions</div>
+        <div id="regions-list" class="region-chips"></div>
+
+        <button class="pose-btn" id="btn-show-all" style="width:100%;margin-top:12px;">
+          ✨ Show All Hidden Bones
+        </button>
+      </div>
+
+      <!-- Bone Finder Tab -->
+      <div class="tab-panel" id="tab-bones">
+        <input type="text" id="bone-search" placeholder="Search bones (e.g. femur, skull, rib)..." />
+        <div id="bone-list"></div>
+      </div>
+
+      <!-- Colors / Style Tab -->
+      <div class="tab-panel" id="tab-colors">
+        <div class="section-label">Color Theme</div>
+        <div class="palette-grid" id="palette-grid"></div>
+        <div class="section-label">Bone Surface Finish</div>
+        <div class="palette-grid" id="finish-grid">
+          <button class="palette-btn active" data-finish="organic">🦴 Natural Bone</button>
+          <button class="palette-btn" data-finish="porcelain">✨ Glossy Pearl</button>
+        </div>
+        <div class="section-label">Explore Tips</div>
+        <div style="font-size: 12px; line-height: 1.5; color: var(--text-soft); background: rgba(255,255,255,0.62); border-radius: 14px; padding: 10px 12px;">
+          <p id="tip-drag"><strong>Drag:</strong> Orbit 360°</p>
+          <p id="tip-zoom" style="margin-top:3px;"><strong>Scroll / Pinch:</strong> Zoom way in or out</p>
+          <p id="tip-pan" style="margin-top:3px;"><strong>Right-drag:</strong> Pan anywhere</p>
+          <p id="tip-click" style="margin-top:3px;"><strong>Click any bone:</strong> Name, fun fact, hide button &amp; live joint sliders!</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="helper-hint">Drag to spin • Scroll to zoom • Use Layers to hide nose or add muscles, organs &amp; nerves 💖</div>
+
+  <!-- Bottom Camera Bar -->
+  <div class="camera-bar">
+    <button class="cam-btn active" data-cam="full">Full Body</button>
+    <button class="cam-btn" data-cam="skull">Skull</button>
+    <button class="cam-btn" data-cam="thorax">Ribcage</button>
+    <button class="cam-btn" data-cam="hands">Arms &amp; Hands</button>
+    <button class="cam-btn" data-cam="pelvis">Pelvis</button>
+    <button class="cam-btn" data-cam="legs">Legs &amp; Feet</button>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

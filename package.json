@@ -1,0 +1,24 @@
+{
+  "name": "aria-pink-3d-skeleton",
+  "version": "1.0.0",
+  "description": "Interactive pink & colorful 3D human skeleton and anatomy explorer built with Three.js and Z-Anatomy (EN / CA / ES / RU).",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8765",
+    "test": "python3 tests/verify_aria.py && python3 tests/test_gate2_regressions.py"
+  },
+  "keywords": [
+    "3d",
+    "anatomy",
+    "skeleton",
+    "threejs",
+    "webgl",
+    "education",
+    "z-anatomy"
+  ],
+  "author": "Albert Castellana LLuís",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}
